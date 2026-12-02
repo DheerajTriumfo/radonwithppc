@@ -1,6 +1,7 @@
 'use client';
 import '../../styles/quote-form.css';
 import React, { useEffect, useState } from 'react';
+import { SpamFields, useSpamProtection } from '../../components/SpamProtection';
 
 
 
@@ -34,6 +35,7 @@ export default function Quoteform() {
   });
 
   const [errors, setErrors] = useState({});
+  const { captchaRef, honeypot, setHoneypot, getCaptchaToken, resetCaptcha } = useSpamProtection();
   const [clientData, setClientData] = useState({ pageUrl: '', ipAddress: '' });
   const [loading, setLoading] = useState(false);
 
@@ -79,6 +81,8 @@ export default function Quoteform() {
   if (!formData.eventcity) newErrors.eventcity = 'Event City is required';
   if (!formData.boothsize) newErrors.boothsize = 'Booth size is required';
   if (!formData.countryname) newErrors.countryname = 'Country name is required';
+  if (honeypot) return;
+  if (!getCaptchaToken()) newErrors.captcha = 'Please complete the captcha verification.';
 
   console.log("🟡 Validation errors:", newErrors);
 
@@ -102,6 +106,8 @@ export default function Quoteform() {
   fd.append("information", formData.information);
   fd.append("pageurl", clientData.pageUrl);
   fd.append("pageip", clientData.ipAddress);
+  fd.append("honeypot", honeypot);
+  fd.append("g-recaptcha-response", getCaptchaToken());
 
   if (formData.uploadfile && formData.uploadfile.length > 0) {
     Array.from(formData.uploadfile).forEach((file) => {
@@ -133,10 +139,12 @@ export default function Quoteform() {
       console.log("✅ Success! Redirecting...");
       window.location.href = "/thank-you/";
     } else {
+      resetCaptcha();
       alert(result.message || "An error occurred while submitting the form.");
     }
   } catch (err) {
     console.error("🔥 Network error:", err);
+    resetCaptcha();
     alert("Something went wrong: " + err.message);
   } finally {
     setLoading(false);
@@ -290,6 +298,12 @@ export default function Quoteform() {
                         ></textarea>
                       </div>
 
+                      <SpamFields
+                        captchaRef={captchaRef}
+                        honeypot={honeypot}
+                        setHoneypot={setHoneypot}
+                        error={errors.captcha}
+                      />
                       <div className="col-lg-12 col-md-12">
                         <button type="submit" disabled={loading}>
                           {loading ? <span className="spinner"></span> : "Request Quote"}

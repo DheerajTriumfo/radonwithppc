@@ -143,6 +143,30 @@
   float: left;
 }
 
+/* Keep brand logos in one row until Owl finishes initializing. */
+#clientslider:not(.owl-loaded) {
+  display: flex !important;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  overflow: hidden;
+  min-height: 94px;
+}
+
+#clientslider:not(.owl-loaded) .item {
+  flex: 0 0 auto;
+  float: none;
+  width: auto;
+}
+
+#clientslider:not(.owl-loaded) .item img {
+  width: auto;
+  height: 70px;
+  max-width: 150px;
+  object-fit: contain;
+}
+
 .owl-carousel .owl-stage {
   display: flex;
   align-items: center;

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import '../../../styles/exhibit-form.css';
+import { SpamFields, useSpamProtection } from '../../../components/SpamProtection';
 
 const baseUrl = 'https://radonllcapi.mobel.us/public';
 
@@ -13,13 +14,14 @@ const INITIAL_FORM = {
   email: '',
   phone: '',
   information: '',
-  honeypot: '',
 };
 
 export default function SidebarQuoteForm({ skucode, thumbnail, boothsize }) {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [clientData, setClientData] = useState({ pageUrl: '', ipAddress: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [captchaError, setCaptchaError] = useState('');
+  const { captchaRef, honeypot, setHoneypot, getCaptchaToken, resetCaptcha } = useSpamProtection();
 
   const imageSrc = thumbnail
     ? `${baseUrl}/uploads/rentalexhibition/${thumbnail}`
@@ -49,7 +51,14 @@ export default function SidebarQuoteForm({ skucode, thumbnail, boothsize }) {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (formData.honeypot) return;
+    if (honeypot) return;
+
+    const captchaToken = getCaptchaToken();
+    if (!captchaToken) {
+      setCaptchaError('Please complete the captcha verification.');
+      return;
+    }
+    setCaptchaError('');
 
     setIsSubmitting(true);
 
@@ -62,6 +71,8 @@ export default function SidebarQuoteForm({ skucode, thumbnail, boothsize }) {
     payload.append('information', formData.information);
     payload.append('pageurl', clientData.pageUrl);
     payload.append('pageip', clientData.ipAddress);
+    payload.append('honeypot', honeypot);
+    payload.append('g-recaptcha-response', captchaToken);
 
     if (skucode) payload.append('skucode', skucode);
     if (boothsize) payload.append('boothsize', boothsize);
@@ -91,6 +102,7 @@ export default function SidebarQuoteForm({ skucode, thumbnail, boothsize }) {
       window.location.href = '/thank-you/';
     } catch (error) {
       console.error('SidebarQuoteForm submission failed:', error);
+      resetCaptcha();
       alert(error.message || 'Something went wrong while submitting the form.');
     } finally {
       setIsSubmitting(false);
@@ -148,17 +160,6 @@ export default function SidebarQuoteForm({ skucode, thumbnail, boothsize }) {
         {boothsize ? (
           <input type="hidden" name="boothsize" value={boothsize} readOnly />
         ) : null}
-
-        <div style={{ display: 'none' }} aria-hidden="true">
-          <input
-            type="text"
-            name="honeypot"
-            value={formData.honeypot}
-            onChange={handleChange}
-            autoComplete="off"
-            tabIndex={-1}
-          />
-        </div>
 
         <div className="row">
           <div className="col-lg-12 col-md-12">
@@ -226,9 +227,12 @@ export default function SidebarQuoteForm({ skucode, thumbnail, boothsize }) {
               onChange={handleChange}
             ></textarea>
           </div>
-          <div className="col-lg-12 col-md-12">
-            <div className="g-recaptcha" data-sitekey=""></div>
-          </div>
+          <SpamFields
+            captchaRef={captchaRef}
+            honeypot={honeypot}
+            setHoneypot={setHoneypot}
+            error={captchaError}
+          />
           <div className="col-lg-12 col-md-12">
             <input
               type="submit"

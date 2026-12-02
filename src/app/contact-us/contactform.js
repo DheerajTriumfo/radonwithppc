@@ -1,5 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
+import { SpamFields, useSpamProtection } from '../../components/SpamProtection';
 export default function Contactform()
 {
 	const [formData, setFormData] = useState({
@@ -11,6 +12,7 @@ export default function Contactform()
 	  });
 
 	  const [errors, setErrors] = useState({});
+	  const { captchaRef, honeypot, setHoneypot, getCaptchaToken, resetCaptcha } = useSpamProtection();
 	  const [clientData, setClientData] = useState({ pageUrl: '', ipAddress: '' });
 	  const [loading, setLoading] = useState(false);
 
@@ -45,6 +47,8 @@ export default function Contactform()
 	  if (!formData.email) newErrors.email = 'Email is required';
 	  if (!formData.phone) newErrors.phone = 'Phone number is required';
 	  if (!formData.city) newErrors.city = 'City is required';
+	  if (honeypot) return;
+	  if (!getCaptchaToken()) newErrors.captcha = 'Please complete the captcha verification.';
 
 	  console.log("🟡 Validation errors:", newErrors);
 
@@ -65,6 +69,8 @@ export default function Contactform()
 	  fd.append("information", formData.information);
 	  fd.append("pageurl", clientData.pageUrl);
 	  fd.append("pageip", clientData.ipAddress);
+	  fd.append("honeypot", honeypot);
+	  fd.append("g-recaptcha-response", getCaptchaToken());
 	  try {
 	    console.log("🚀 Sending data to API...");
 	    const response = await fetch("https://radonllcapi.mobel.us/public/api/save-contactformnew", {
@@ -86,10 +92,12 @@ export default function Contactform()
 	      console.log("✅ Success! Redirecting...");
 	      window.location.href = "/thank-you/";
 	    } else {
+	      resetCaptcha();
 	      alert(result.message || "An error occurred while submitting the form.");
 	    }
 	  } catch (err) {
 	    console.error("🔥 Network error:", err);
+	    resetCaptcha();
 	    alert("Something went wrong: " + err.message);
 	  } finally {
 	    setLoading(false);
@@ -112,9 +120,6 @@ export default function Contactform()
 
 					<input type="hidden" name="pageurl" value={clientData.pageUrl} />
                     <input type="hidden" name="ipaddress" value={clientData.ipAddress} />
-				    <div style={{ display: 'none' }}>
-				        <input type="text" name="honeypot"  />
-				    </div>
 				    <div className="row">
 				        <div className="col-lg-12 mb-3">
 				        	<input
@@ -174,6 +179,12 @@ export default function Contactform()
 	                        ></textarea>
 				        </div>
 
+				        <SpamFields
+				          captchaRef={captchaRef}
+				          honeypot={honeypot}
+				          setHoneypot={setHoneypot}
+				          error={errors.captcha}
+				        />
 				        <div className="col-lg-12">
 				        	<button type="submit" disabled={loading}>
 	                          {loading ? <span className="spinner"></span> : "Request Quote"}

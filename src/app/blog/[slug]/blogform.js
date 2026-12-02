@@ -1,10 +1,12 @@
 'use client';
 import React, { useState, useEffect } from 'react';
+import { SpamFields, useSpamProtection } from '../../../components/SpamProtection';
 
 export default function Blogform() {
+	const { captchaRef, honeypot, setHoneypot, getCaptchaToken, resetCaptcha } = useSpamProtection();
+	const [captchaError, setCaptchaError] = useState('');
 	const [formData, setFormData
 		] = useState({
-		honeypot: '',
 		pageurl: '',
 		pageip: '',
 		name: '',
@@ -16,7 +18,6 @@ export default function Blogform() {
 		uploadfile: []
 	});
 
-	//const [recaptchaToken, setRecaptchaToken] = useState('');
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [message, setMessage] = useState('');
 
@@ -54,7 +55,14 @@ export default function Blogform() {
 	const handleSubmit = async (e) => {
 		e.preventDefault();
 
-		if (formData.honeypot) return; // bot detected
+		if (honeypot) return;
+
+		const captchaToken = getCaptchaToken();
+		if (!captchaToken) {
+			setCaptchaError('Please complete the captcha verification.');
+			return;
+		}
+		setCaptchaError('');
 
 		const submitData = new FormData();
 		for (let key in formData) {
@@ -66,7 +74,8 @@ export default function Blogform() {
 				submitData.append(key, formData[key]);
 			}
 		}
-		//submitData.append('g-recaptcha-response', recaptchaToken);
+		submitData.append('honeypot', honeypot);
+		submitData.append('g-recaptcha-response', captchaToken);
 
 		setIsSubmitting(true);
 		setMessage('');
@@ -83,30 +92,17 @@ export default function Blogform() {
 				
 				window.location.href = '/thank-you/';
 			} else {
+				resetCaptcha();
 				setMessage(result.message || 'Something went wrong.');
 			}
 		} catch (error) {
 			console.error('Submit error:', error);
+			resetCaptcha();
 			setMessage('Failed to submit form.');
 		} finally {
 			setIsSubmitting(false);
 		}
 	};
-
-	// Optional: Add reCAPTCHA script dynamically (or use react-google-recaptcha)
-	useEffect(() => {
-		if (!document.getElementById('recaptcha-script')) {
-			const script = document.createElement('script');
-			script.src = 'https://www.google.com/recaptcha/api.js';
-			script.async = true;
-			script.defer = true;
-			script.id = 'recaptcha-script';
-			document.body.appendChild(script);
-		}
-		window.onRecaptchaSuccess = function (token) {
-			setRecaptchaToken(token);
-		};
-	}, []);
 
 	return (
 		<div className="forminfo">
@@ -115,10 +111,6 @@ export default function Blogform() {
 			{message && <p className="text-center">{message}</p>}
 
 			<form onSubmit={handleSubmit} className="validate-form">
-				<div style={{ display: 'none' }}>
-					<input type="text" name="honeypot" value={formData.honeypot} onChange={handleChange} />
-				</div>
-
 				<input type="hidden" name="pageurl" value={formData.pageurl} />
 				<input type="hidden" name="pageip" value={formData.pageip} />
 
@@ -133,6 +125,13 @@ export default function Blogform() {
 				<input type="file" name="uploadfile" multiple onChange={handleChange} />
 				<input type="text" name="yourcountry" placeholder="Your Country" required value={formData.yourcountry} onChange={handleChange} />
 				<textarea name="information" rows="3" placeholder="Additional Information" value={formData.information} onChange={handleChange}></textarea>
+
+				<SpamFields
+					captchaRef={captchaRef}
+					honeypot={honeypot}
+					setHoneypot={setHoneypot}
+					error={captchaError}
+				/>
 
 				<div className="text-center">
 					<input type="submit" value={isSubmitting ? 'Submitting...' : 'Submit Enquiry'} disabled={isSubmitting} />

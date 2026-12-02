@@ -169,156 +169,129 @@ export default function RootLayout({ children }) {
 
         <Script id="owl-carousel-init" strategy="afterInteractive">
           {`
-            function initAllCarousels() {
-             
-              
-              if (window.$ && window.$.fn.owlCarousel) {
-                
-                // Initialize client logos carousel
-                if ($('#clientslider').length) {
-                  try {
-                    $('#clientslider').owlCarousel({
-                      loop: true,
-                      margin: 15,
-                      autoplay: true,
-                      autoplayTimeout: 2000,
-                      autoplayHoverPause: true,
-                      dots: true,
-                      nav: false,
-                      responsiveClass: true,
-                      responsive: {
-                        0: { items: 2, margin: 15 },
-                        768: { items: 5 },
-                        1024: { items: 7 }
-                      }
-                    });
-                    console.log('clientslider carousel initialized successfully');
-                  } catch (e) {
-                    console.error('Error initializing clientslider:', e);
-                  }
-                } else {
-                  console.log('clientslider element not found');
-                }
-
-                // Initialize rental booth carousel
-                if ($('#rentalbooth').length) {
-                  try {
-                    $('#rentalbooth').owlCarousel({
-                      loop: true,
-                      margin: 15,
-                      autoplay: true,
-                      autoplayTimeout: 5000,
-                      autoplayHoverPause: true,
-                      dots: true,
-                      nav: false,
-                      responsiveClass: true,
-                      responsive: {
-                        0: { items: 1, margin: 0 },
-                        768: { items: 2 },
-                        1024: { items: 3 }
-                      }
-                    });
-                    console.log('rentalbooth carousel initialized successfully');
-                  } catch (e) {
-                    console.error('Error initializing rentalbooth:', e);
-                  }
-                } else {
-                  console.log('rentalbooth element not found');
-                }
-
-                // Initialize testimonial carousel
-                if ($('#testimonial').length) {
-                  console.log('Found testimonial element, initializing...');
-                  try {
-                    $('#testimonial').owlCarousel({
-                      loop: true,
-                      margin: 15,
-                      autoplay: false,
-                      autoplayTimeout: 5000,
-                      autoplayHoverPause: true,
-                      dots: true,
-                      nav: false,
-                      responsiveClass: true,
-                      responsive: {
-                        0: { items: 1, margin: 0 },
-                        768: { items: 2 },
-                        1024: { items: 3 }
-                      }
-                    });
-                    console.log('testimonial carousel initialized successfully');
-                  } catch (e) {
-                    console.error('Error initializing testimonial:', e);
-                  }
-                } else {
-                  console.log('testimonial element not found');
-                }
-              } else {
-                console.log('jQuery or OwlCarousel not available');
-              }
-              console.log('=== CAROUSEL INITIALIZATION COMPLETE ===');
+            function carouselLibrariesReady() {
+              return window.jQuery && window.jQuery.fn && window.jQuery.fn.owlCarousel;
             }
 
-            // Multiple initialization triggers
-            $(document).ready(function() {
-              console.log('Document ready, attempting carousel initialization...');
-              setTimeout(initAllCarousels, 500);
-            });
+            function setupCarousel(selector, options) {
+              var $ = window.jQuery;
+              var $el = $(selector);
+              if (!$el.length || $el.hasClass('owl-loaded')) return;
+              $el.owlCarousel(options);
+            }
 
-            $(window).on('load', function() {
-              console.log('Window loaded, attempting carousel initialization...');
-              setTimeout(initAllCarousels, 1000);
-            });
+            function initAllCarousels() {
+              if (!carouselLibrariesReady()) return false;
 
-            // Fallback initialization
-            setTimeout(function() {
-              console.log('Fallback carousel initialization...');
-              initAllCarousels();
-            }, 2000);
+              setupCarousel('#clientslider', {
+                loop: true,
+                margin: 15,
+                autoplay: true,
+                autoplayTimeout: 2000,
+                autoplayHoverPause: true,
+                dots: true,
+                nav: false,
+                responsiveClass: true,
+                responsive: {
+                  0: { items: 2, margin: 15 },
+                  768: { items: 5 },
+                  1024: { items: 7 }
+                }
+              });
 
-            // FAQ functionality
-            $(document).ready(function () {
-              $(".faqbg").each(function () {
+              setupCarousel('#rentalbooth', {
+                loop: true,
+                margin: 15,
+                autoplay: true,
+                autoplayTimeout: 5000,
+                autoplayHoverPause: true,
+                dots: true,
+                nav: false,
+                responsiveClass: true,
+                responsive: {
+                  0: { items: 1, margin: 0 },
+                  768: { items: 2 },
+                  1024: { items: 3 }
+                }
+              });
+
+              setupCarousel('#testimonial', {
+                loop: true,
+                margin: 15,
+                autoplay: false,
+                autoplayTimeout: 5000,
+                autoplayHoverPause: true,
+                dots: true,
+                nav: false,
+                responsiveClass: true,
+                responsive: {
+                  0: { items: 1, margin: 0 },
+                  768: { items: 2 },
+                  1024: { items: 3 }
+                }
+              });
+
+              return true;
+            }
+
+            function refreshCarousels() {
+              if (!carouselLibrariesReady()) return;
+              window.jQuery('#clientslider, #rentalbooth, #testimonial').each(function () {
+                if (window.jQuery(this).hasClass('owl-loaded')) {
+                  window.jQuery(this).trigger('refresh.owl.carousel');
+                }
+              });
+            }
+
+            function initFaq() {
+              if (!window.jQuery) return;
+              var $ = window.jQuery;
+              $('.faqbg').each(function () {
                 var $this = $(this);
+                if ($this.data('faq-ready')) return;
+                $this.data('faq-ready', true);
 
-                $this.find(".tab-button").click(function () {
-                  $this.find(".tab-button").removeClass("on");
-                  $this.find(".tab-caption").slideUp("normal");
+                $this.find('.tab-button').click(function () {
+                  $this.find('.tab-button').removeClass('on');
+                  $this.find('.tab-caption').slideUp('normal');
 
-                  if ($(this).next().is(":hidden") == true) {
-                    $(this).addClass("on");
-                    $(this).next().slideDown("normal");
+                  if ($(this).next().is(':hidden') == true) {
+                    $(this).addClass('on');
+                    $(this).next().slideDown('normal');
                   }
                 });
 
-                $this.find(".tab-caption").hide();
-                $this.find(".tab-caption:first").show();
-                $this.find(".tab-button:first").addClass("on");
+                $this.find('.tab-caption').hide();
+                $this.find('.tab-caption:first').show();
+                $this.find('.tab-button:first').addClass('on');
               });
+            }
+
+            var carouselAttempts = 0;
+            var carouselTimer = setInterval(function () {
+              carouselAttempts += 1;
+              initFaq();
+              var started = initAllCarousels();
+              if (started || carouselAttempts > 40) {
+                clearInterval(carouselTimer);
+                refreshCarousels();
+              }
+            }, 250);
+
+            window.addEventListener('load', function () {
+              initAllCarousels();
+              initFaq();
+              refreshCarousels();
             });
 
-            // Debug function to manually initialize carousels
-            window.initCarousels = function() {
-              console.log('=== MANUAL CAROUSEL INITIALIZATION ===');
-              
-              // Destroy existing carousels first
-              try {
-                if ($('#clientslider').hasClass('owl-loaded')) {
-                  $('#clientslider').trigger('destroy.owl.carousel');
-                  console.log('Destroyed existing clientslider carousel');
+            window.initCarousels = function () {
+              if (!carouselLibrariesReady()) return;
+              window.jQuery('#clientslider, #rentalbooth, #testimonial').each(function () {
+                if (window.jQuery(this).hasClass('owl-loaded')) {
+                  window.jQuery(this).trigger('destroy.owl.carousel');
+                  window.jQuery(this).removeClass('owl-loaded');
                 }
-                if ($('#rentalbooth').hasClass('owl-loaded')) {
-                  $('#rentalbooth').trigger('destroy.owl.carousel');
-                  console.log('Destroyed existing rentalbooth carousel');
-                }
-                if ($('#testimonial').hasClass('owl-loaded')) {
-                  $('#testimonial').trigger('destroy.owl.carousel');
-                  console.log('Destroyed existing testimonial carousel');
-                }
-              } catch (e) {
-                console.log('No existing carousels to destroy');
-              }
-              
-              // Use the same initialization function
+              });
               initAllCarousels();
             };
           `}

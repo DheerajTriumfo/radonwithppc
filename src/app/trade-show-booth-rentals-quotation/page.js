@@ -7,6 +7,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
 import Carouselgetppc from './carouselppc.js';
+import { SpamFields, useSpamProtection } from '../../components/SpamProtection';
 
 export default function Tradeshobooth() {
   const [formData, setFormData] = useState({
@@ -19,6 +20,7 @@ export default function Tradeshobooth() {
   });
 
   const [errors, setErrors] = useState({});
+  const { captchaRef, honeypot, setHoneypot, getCaptchaToken, resetCaptcha } = useSpamProtection();
   
   const [clientData, setClientData] = useState({
     pageUrl: '',
@@ -56,6 +58,8 @@ export default function Tradeshobooth() {
     if (!formData.phone) newErrors.phone = 'Phone number is required';
     if (!formData.boothsize) newErrors.boothsize = 'Booth size is required';
     if (!formData.countryname) newErrors.countryname = 'Country name is required';
+    if (honeypot) return;
+    if (!getCaptchaToken()) newErrors.captcha = 'Please complete the captcha verification.';
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -77,6 +81,8 @@ export default function Tradeshobooth() {
         information: formData.information,
         pageurl: clientData.pageUrl,
         ipaddress: clientData.ipAddress,
+        honeypot,
+        'g-recaptcha-response': getCaptchaToken(),
       }),
     });
 
@@ -86,7 +92,7 @@ export default function Tradeshobooth() {
       // Success - show a message or redirect the user
       window.location.href = '/thank-you/';
     } else {
-      // Handle errors from backend
+      resetCaptcha();
       alert(result.message || 'An error occurred while submitting the form.');
     }
   };
@@ -171,6 +177,13 @@ export default function Tradeshobooth() {
 		                value={formData.information}
 		                onChange={handleChange}
 		              ></textarea>
+
+		              <SpamFields
+		                captchaRef={captchaRef}
+		                honeypot={honeypot}
+		                setHoneypot={setHoneypot}
+		                error={errors.captcha}
+		              />
 
 		              <button type="submit" disabled={loading}>
 									  {loading ? <span className="spinner"></span> : "Request Quote"}
