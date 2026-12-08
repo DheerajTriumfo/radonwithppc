@@ -282,7 +282,16 @@ export default async function LocationDetail({ params })
 				<div className="bannerbg">
 					<div className="container">
 						<div className="widthsmall">
-							<h1>TRADE SHOW BOOTH RENTAL<br/><span>{locdata.citydisplayforpage}</span></h1>
+							{locdata.build ? (
+				                <h1>{locdata.build}</h1>
+				            ) : (
+				                <h1>
+				                    TRADE SHOW BOOTH RENTAL
+				                    <br />
+				                    <span>{locdata.citydisplayforpage}</span>
+				                </h1>
+				            )}
+							
 							<p>{locdata.design}</p>
 						</div>
 					</div>
