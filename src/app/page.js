@@ -10,12 +10,12 @@ import "../styles/home.css";
 import Script from "next/script";
 
 export const metadata = {
-  title : "Las Vegas Trade Show Booth Rentals | 750+Trade Booth Design",
-   description : "Radon Exhibition LLC — Your Trusted Las Vegas Trade Show Booth Builder, offering custom booth designs and rental solutions in Las Vegas and across the USA.",
+  title : "Las Vegas Trade Show Booth Rentals & Design | RADON LLC",
+   description : "Looking for trade show booth rentals in Las Vegas? RADON LLC offers custom booth design, fabrication, installation, and turnkey exhibit services across the USA.",
    openGraph: {
-    title: "Las Vegas Trade Show Booth Rentals | 750+Trade Booth Design",
+    title: "Las Vegas Trade Show Booth Rentals & Design | RADON LLC",
     description:
-      "Radon Exhibition LLC — Your Trusted Las Vegas Trade Show Booth Builder, offering custom booth designs and rental solutions in Las Vegas and across the USA.",
+      "Looking for trade show booth rentals in Las Vegas? RADON LLC offers custom booth design, fabrication, installation, and turnkey exhibit services across the USA.",
     url: "https://radonexhibition.com/",
     siteName: "Radon LLC",
     type: "website",
@@ -31,9 +31,9 @@ export const metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "Las Vegas Trade Show Booth Rentals | 750+Trade Booth Design",
+    title: "Las Vegas Trade Show Booth Rentals & Design | RADON LLC",
     description:
-      "Radon Exhibition LLC — Your Trusted Las Vegas Trade Show Booth Builder, offering custom booth designs and rental solutions in Las Vegas and across the USA.",
+      "Looking for trade show booth rentals in Las Vegas? RADON LLC offers custom booth design, fabrication, installation, and turnkey exhibit services across the USA.",
     images: ["https://radonexhibition.com/images/bannernew.webp"],
   },
    alternates: {
